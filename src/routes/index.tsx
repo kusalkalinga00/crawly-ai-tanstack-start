@@ -1,12 +1,10 @@
-import Navbar from '@/components/common/Navbar'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
+import { ComponentExample } from "@/components/component-example";
 
-export const Route = createFileRoute('/')({ component: App })
+export const Route = createFileRoute("/")({ component: App });
 
 function App() {
-  return (
-    <div>
-      <Navbar />
-    </div>
-  )
+return (
+  <ComponentExample />
+);
 }
