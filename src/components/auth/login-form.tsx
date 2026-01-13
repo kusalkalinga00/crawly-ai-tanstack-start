@@ -14,11 +14,14 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { LoginSchema } from '@/schemas/auth.schema'
+import { authClient } from '@/lib/auth-client'
+import { toast } from 'sonner'
 
 export function LoginForm() {
+  const navigate = useNavigate()
   const form = useForm({
     defaultValues: {
       email: '',
@@ -28,7 +31,20 @@ export function LoginForm() {
       onSubmit: LoginSchema,
     },
     onSubmit: async ({ value }) => {
-      console.log('logging in user:', value)
+      await authClient.signIn.email({
+        email: value.email,
+        password: value.password,
+        // callbackURL: '/dashboard',
+        fetchOptions: {
+          onSuccess: () => {
+            toast.success('Logged in successfully!')
+            navigate({ to: '/' })
+          },
+          onError: ({ error }) => {
+            toast.error(`Error logging in: ${error.message}`)
+          },
+        },
+      })
     },
   })
   return (
