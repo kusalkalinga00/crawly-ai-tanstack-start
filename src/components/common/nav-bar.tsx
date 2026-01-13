@@ -39,7 +39,7 @@ const Navbar = () => {
               <Button variant={'secondary'} onClick={handleSignOut}>
                 Log Out
               </Button>
-              <Link to="/" className={buttonVariants()}>
+              <Link to="/dashboard" className={buttonVariants()}>
                 Dashboard
               </Link>
             </>
