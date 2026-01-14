@@ -1,12 +1,7 @@
-import { getSessionFn } from '@/data/session'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/dashboard/')({
-  component: RouteComponent,
-  loader: () => getSessionFn(),
+  beforeLoad: async () => {
+    throw redirect({ to: '/dashboard/items' })
+  },
 })
-
-function RouteComponent() {
-  const data = Route.useLoaderData()
-  return <div>{data.user.name}</div>
-}
