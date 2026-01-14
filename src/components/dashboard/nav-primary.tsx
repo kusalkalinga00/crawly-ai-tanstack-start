@@ -19,9 +19,16 @@ export function NavPrimary({ items }: NavPrimaryProps) {
             return (
               <SidebarMenuItem key={index}>
                 <SidebarMenuButton asChild size={'sm'}>
-                  <Link to={item.url} className="flex w-full items-center">
-                    <item.icon className="mr-2 h-4 w-4" />
-                    <span>{item.name}</span>
+                  <Link
+                    to={item.to}
+                    className="flex w-full items-center"
+                    activeOptions={item.activeOptions}
+                    activeProps={{
+                      'data-active': true,
+                    }}
+                  >
+                    {/* <item.icon className="mr-2 h-4 w-4" /> */}
+                    <span>{item.title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
