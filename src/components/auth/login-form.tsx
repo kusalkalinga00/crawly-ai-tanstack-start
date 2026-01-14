@@ -19,9 +19,12 @@ import { useForm } from '@tanstack/react-form'
 import { LoginSchema } from '@/schemas/auth.schema'
 import { authClient } from '@/lib/auth-client'
 import { toast } from 'sonner'
+import { useTransition } from 'react'
 
 export function LoginForm() {
   const navigate = useNavigate()
+  const [isPending, startTransition] = useTransition()
+
   const form = useForm({
     defaultValues: {
       email: '',
@@ -30,20 +33,22 @@ export function LoginForm() {
     validators: {
       onSubmit: LoginSchema,
     },
-    onSubmit: async ({ value }) => {
-      await authClient.signIn.email({
-        email: value.email,
-        password: value.password,
-        // callbackURL: '/dashboard',
-        fetchOptions: {
-          onSuccess: () => {
-            toast.success('Logged in successfully!')
-            navigate({ to: '/' })
+    onSubmit: ({ value }) => {
+      startTransition(async () => {
+        await authClient.signIn.email({
+          email: value.email,
+          password: value.password,
+          // callbackURL: '/dashboard',
+          fetchOptions: {
+            onSuccess: () => {
+              toast.success('Logged in successfully!')
+              navigate({ to: '/' })
+            },
+            onError: ({ error }) => {
+              toast.error(`Error logging in: ${error.message}`)
+            },
           },
-          onError: ({ error }) => {
-            toast.error(`Error logging in: ${error.message}`)
-          },
-        },
+        })
       })
     },
   })
@@ -128,7 +133,9 @@ export function LoginForm() {
             />
 
             <Field>
-              <Button type="submit">Login</Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? 'Logging in...' : 'Log In'}
+              </Button>
               <FieldDescription className="text-center">
                 Don&apos;t have an account? <Link to="/signup">Sign up</Link>
               </FieldDescription>
