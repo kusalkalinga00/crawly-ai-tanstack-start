@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { createFileRoute } from '@tanstack/react-router'
 import { Globe, LinkIcon, Loader2 } from 'lucide-react'
 import { useForm } from '@tanstack/react-form'
-import { ImportSchema } from '@/schemas/import.schema'
+import { BulkImportSchema, ImportSchema } from '@/schemas/import.schema'
 import { useTransition } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -33,6 +33,21 @@ function RouteComponent() {
     },
     validators: {
       onSubmit: ImportSchema,
+    },
+    onSubmit: ({ value }) => {
+      startTransition(async () => {
+        console.log('Importing URL:', value.url)
+      })
+    },
+  })
+
+  const bulkForm = useForm({
+    defaultValues: {
+      url: '',
+      search: '',
+    },
+    validators: {
+      onSubmit: BulkImportSchema,
     },
     onSubmit: ({ value }) => {
       startTransition(async () => {
@@ -132,6 +147,88 @@ function RouteComponent() {
                   Discover and import multiple URLs from a website at once!
                 </CardDescription>
               </CardHeader>
+
+              <CardContent>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    bulkForm.handleSubmit()
+                  }}
+                >
+                  <FieldGroup>
+                    <bulkForm.Field
+                      name="url"
+                      children={(field) => {
+                        const isInvalid =
+                          field.state.meta.isTouched &&
+                          !field.state.meta.isValid
+                        return (
+                          <Field data-invalid={isInvalid}>
+                            <FieldLabel htmlFor={field.name}>URL</FieldLabel>
+                            <Input
+                              id={field.name}
+                              name={field.name}
+                              value={field.state.value}
+                              onBlur={field.handleBlur}
+                              onChange={(e) =>
+                                field.handleChange(e.target.value)
+                              }
+                              aria-invalid={isInvalid}
+                              placeholder="https://tanstack.com/start/latest"
+                              autoComplete="off"
+                            />
+                            {isInvalid && (
+                              <FieldError errors={field.state.meta.errors} />
+                            )}
+                          </Field>
+                        )
+                      }}
+                    />
+
+                    <bulkForm.Field
+                      name="search"
+                      children={(field) => {
+                        const isInvalid =
+                          field.state.meta.isTouched &&
+                          !field.state.meta.isValid
+                        return (
+                          <Field data-invalid={isInvalid}>
+                            <FieldLabel htmlFor={field.name}>
+                              Filter (optional)
+                            </FieldLabel>
+                            <Input
+                              id={field.name}
+                              name={field.name}
+                              value={field.state.value}
+                              onBlur={field.handleBlur}
+                              onChange={(e) =>
+                                field.handleChange(e.target.value)
+                              }
+                              aria-invalid={isInvalid}
+                              placeholder="e.g. blog, docs, tutorial"
+                              autoComplete="off"
+                            />
+                            {isInvalid && (
+                              <FieldError errors={field.state.meta.errors} />
+                            )}
+                          </Field>
+                        )
+                      }}
+                    />
+
+                    <Button type="submit" disabled={isPending}>
+                      {isPending ? (
+                        <>
+                          <Loader2 className="animate-spin size-4" />{' '}
+                          processing...
+                        </>
+                      ) : (
+                        'Import URLs'
+                      )}
+                    </Button>
+                  </FieldGroup>
+                </form>
+              </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
