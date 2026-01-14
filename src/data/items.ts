@@ -1,14 +1,48 @@
+import { prisma } from '@/db'
 import { firecrawl } from '@/lib/firecrawl'
 import { ImportSchema } from '@/schemas/import.schema'
 import { createServerFn } from '@tanstack/react-start'
+import { getSessionFn } from './session'
 
 export const scrapeUrlFn = createServerFn({ method: 'POST' })
   .inputValidator(ImportSchema)
   .handler(async ({ data }) => {
-    const result = await firecrawl.scrape(data.url, {
-      formats: ['markdown'],
-      onlyMainContent: true,
+    const user = await getSessionFn()
+
+    const item = await prisma.savedItem.create({
+      data: {
+        url: data.url,
+        userId: user.user.id, // Replace with actual user ID from session
+        status: 'PROCESSING',
+      },
     })
 
-    console.log('Scrape result:', result)
+    try {
+      const result = await firecrawl.scrape(data.url, {
+        formats: ['markdown'],
+        onlyMainContent: true,
+      })
+
+      const updatedItem = await prisma.savedItem.update({
+        where: { id: item.id },
+        data: {
+          title: result.metadata?.title || null,
+          content: result.markdown || null,
+          ogImage: result.metadata?.ogImage || null,
+          author: null,
+          publishedAt: null,
+          status: 'COMPLETED',
+        },
+      })
+
+      return updatedItem
+    } catch (error) {
+      const failedItem = await prisma.savedItem.update({
+        where: { id: item.id },
+        data: {
+          status: 'FAILED',
+        },
+      })
+      return failedItem
+    }
   })
