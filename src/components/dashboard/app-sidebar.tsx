@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/sidebar'
 import { Link, linkOptions } from '@tanstack/react-router'
 import { NavPrimaryProps } from '@/types'
+import { NavUser } from './nav-user'
 
 const navItems: NavPrimaryProps['items'] = linkOptions([
   {
@@ -61,7 +62,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavPrimary items={navItems} />
       </SidebarContent>
-      <SidebarFooter>{/* <NavUser user={data.user} /> */}</SidebarFooter>
+      <SidebarFooter>
+        <NavUser />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )
