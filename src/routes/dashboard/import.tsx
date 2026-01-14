@@ -19,6 +19,7 @@ import { BulkImportSchema, ImportSchema } from '@/schemas/import.schema'
 import { useTransition } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { scrapeUrlFn } from '@/data/items'
 
 export const Route = createFileRoute('/dashboard/import')({
   component: RouteComponent,
@@ -37,6 +38,9 @@ function RouteComponent() {
     onSubmit: ({ value }) => {
       startTransition(async () => {
         console.log('Importing URL:', value.url)
+        await scrapeUrlFn({
+          data: value,
+        })
       })
     },
   })
