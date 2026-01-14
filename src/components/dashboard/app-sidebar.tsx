@@ -3,28 +3,35 @@
 import * as React from 'react'
 import {
   AudioWaveform,
+  BookmarkIcon,
   BookOpen,
   Bot,
   Command,
+  Compass,
   Frame,
   GalleryVerticalEnd,
+  Import,
   Map,
   PieChart,
   Settings2,
   SquareTerminal,
 } from 'lucide-react'
 
-import { NavMain } from '@/components/dashboard/nav-main'
-import { NavProjects } from '@/components/dashboard/nav-projects'
+import { NavPrimary } from '@/components/dashboard/nav-primary'
 import { NavUser } from '@/components/dashboard/nav-user'
-import { TeamSwitcher } from '@/components/dashboard/team-switcher'
+
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { Link } from '@tanstack/react-router'
+import { NavPrimaryProps } from '@/types'
 
 // This is sample data.
 const data = {
@@ -156,15 +163,40 @@ const data = {
   ],
 }
 
+const navItems: NavPrimaryProps['items'] = [
+  {
+    name: 'Items',
+    icon: BookmarkIcon,
+    url: '/dashboard/items',
+  },
+  { name: 'Import', icon: Import, url: '/dashboard/import' },
+  { name: 'Discover', icon: Compass, url: '/dashboard/trash' },
+]
+
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        {/* <TeamSwitcher teams={data.teams} /> */}
+        <SidebarMenu>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg" asChild>
+                <Link to="/" className="flex items-center gap-3">
+                  <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-md">
+                    <BookmarkIcon className="" />
+                  </div>
+                  <div className="grid flex-1 text-left text-sm leading-tight">
+                    <span className="font-medium">Tanstack Web App</span>
+                  </div>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        <NavPrimary items={navItems} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />
