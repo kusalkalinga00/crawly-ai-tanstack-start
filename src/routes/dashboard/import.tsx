@@ -19,7 +19,7 @@ import { BulkImportSchema, ImportSchema } from '@/schemas/import.schema'
 import { useTransition } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { scrapeUrlFn } from '@/data/items'
+import { scrapeUrlFn } from '@/data/scrape'
 
 export const Route = createFileRoute('/dashboard/import')({
   component: RouteComponent,
