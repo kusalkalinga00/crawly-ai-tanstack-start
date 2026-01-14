@@ -68,16 +68,6 @@ export function LoginForm() {
           }}
         >
           <FieldGroup>
-            {/* <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-              />
-            </Field> */}
-
             <form.Field
               name="email"
               children={(field) => {
