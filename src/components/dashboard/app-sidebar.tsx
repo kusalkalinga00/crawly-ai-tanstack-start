@@ -1,6 +1,3 @@
-'use client'
-
-import * as React from 'react'
 import { BookmarkIcon } from 'lucide-react'
 
 import { NavPrimary } from '@/components/dashboard/nav-primary'
@@ -16,7 +13,8 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar'
 import { Link, linkOptions } from '@tanstack/react-router'
-import { NavPrimaryProps } from '@/types'
+import { NavPrimaryProps, NavUserProps } from '@/types'
+import { NavUser } from './nav-user'
 
 const navItems: NavPrimaryProps['items'] = linkOptions([
   {
@@ -36,9 +34,9 @@ const navItems: NavPrimaryProps['items'] = linkOptions([
   },
 ])
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({ user }: NavUserProps) {
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         {/* <TeamSwitcher teams={data.teams} /> */}
         <SidebarMenu>
@@ -61,7 +59,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavPrimary items={navItems} />
       </SidebarContent>
-      <SidebarFooter>{/* <NavUser user={data.user} /> */}</SidebarFooter>
+      <SidebarFooter>
+        <NavUser user={user} />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

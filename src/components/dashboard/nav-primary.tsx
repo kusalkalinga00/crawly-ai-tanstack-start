@@ -1,5 +1,8 @@
 'use client'
 
+import type { LucideIcon } from 'lucide-react'
+import { BookmarkIcon, Compass, DownloadIcon } from 'lucide-react'
+
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -9,6 +12,19 @@ import {
 } from '@/components/ui/sidebar'
 import { Link } from '@tanstack/react-router'
 import { NavPrimaryProps } from '@/types'
+
+function getNavIcon(title: string): LucideIcon {
+  switch (title) {
+    case 'Items':
+      return BookmarkIcon
+    case 'Import':
+      return DownloadIcon
+    case 'Discover':
+      return Compass
+    default:
+      return BookmarkIcon
+  }
+}
 
 export function NavPrimary({ items }: NavPrimaryProps) {
   return (
@@ -27,7 +43,10 @@ export function NavPrimary({ items }: NavPrimaryProps) {
                       'data-active': true,
                     }}
                   >
-                    {/* <item.icon className="mr-2 h-4 w-4" /> */}
+                    {(() => {
+                      const Icon = getNavIcon(item.title)
+                      return <Icon className="mr-2 h-4 w-4" />
+                    })()}
                     <span>{item.title}</span>
                   </Link>
                 </SidebarMenuButton>

@@ -1,3 +1,5 @@
+import { User } from 'better-auth'
+
 export interface NavPrimaryProps {
   items: {
     title: string
@@ -6,4 +8,8 @@ export interface NavPrimaryProps {
       exact: boolean
     }
   }[]
+}
+
+export interface NavUserProps {
+  user: User
 }
