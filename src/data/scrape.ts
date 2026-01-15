@@ -1,6 +1,6 @@
 import { prisma } from '@/db'
 import { firecrawl } from '@/lib/firecrawl'
-import { ImportSchema } from '@/schemas/import.schema'
+import { BulkImportSchema, ImportSchema } from '@/schemas/import.schema'
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddlewareFn } from '@/middlewares/auth.middleware'
 
@@ -44,4 +44,19 @@ export const scrapeUrlFn = createServerFn({ method: 'POST' })
       })
       return failedItem
     }
+  })
+
+export const mapURLFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddlewareFn])
+  .inputValidator(BulkImportSchema)
+  .handler(async ({ data }) => {
+    const result = await firecrawl.map(data.url, {
+      limit: 5,
+      search: data.search,
+      location: {
+        country: 'US',
+        languages: ['en'],
+      },
+    })
+    return result.links
   })
