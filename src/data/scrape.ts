@@ -107,3 +107,18 @@ export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
       }
     }
   })
+
+export const getItemsFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddlewareFn])
+  .handler(async ({ context }) => {
+    const items = await prisma.savedItem.findMany({
+      where: {
+        userId: context.session.user.id,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    })
+
+    return items
+  })
