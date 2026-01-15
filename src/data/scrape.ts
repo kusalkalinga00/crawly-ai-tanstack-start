@@ -2,12 +2,12 @@ import { prisma } from '@/db'
 import { firecrawl } from '@/lib/firecrawl'
 import { ImportSchema } from '@/schemas/import.schema'
 import { createServerFn } from '@tanstack/react-start'
-import { authMiddleware } from '@/middlewares/auth.middleware'
+import { authMiddlewareFn } from '@/middlewares/auth.middleware'
 
 export const scrapeUrlFn = createServerFn({ method: 'POST' })
-  .middleware([authMiddleware])
+  .middleware([authMiddlewareFn])
   .inputValidator(ImportSchema)
-  .handler(async ({ data , context }) => {
+  .handler(async ({ data, context }) => {
     const item = await prisma.savedItem.create({
       data: {
         url: data.url,

@@ -3,7 +3,7 @@ import { getRequestHeaders } from '@tanstack/react-start/server'
 import { redirect } from '@tanstack/react-router'
 import { auth } from '@/lib/auth'
 
-export const authMiddleware = createMiddleware({ type: 'function' }).server(
+export const authMiddlewareFn = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
     const headers = getRequestHeaders()
     const session = await auth.api.getSession({ headers })
@@ -14,3 +14,5 @@ export const authMiddleware = createMiddleware({ type: 'function' }).server(
     return next({ context: { session } })
   },
 )
+
+
