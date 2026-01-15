@@ -3,6 +3,7 @@ import { firecrawl } from '@/lib/firecrawl'
 import { BulkImportSchema, ImportSchema } from '@/schemas/import.schema'
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddlewareFn } from '@/middlewares/auth.middleware'
+import z from 'zod'
 
 export const scrapeUrlFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
@@ -59,4 +60,50 @@ export const mapURLFn = createServerFn({ method: 'POST' })
       },
     })
     return result.links
+  })
+
+export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddlewareFn])
+  .inputValidator(
+    z.object({
+      urls: z.array(z.url()),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    for (let i = 0; i < data.urls.length; i++) {
+      const url = data.urls[i]
+      const item = await prisma.savedItem.create({
+        data: {
+          url: url,
+          userId: context.session.user.id,
+          status: 'PROCESSING',
+        },
+      })
+
+      try {
+        const result = await firecrawl.scrape(url, {
+          formats: ['markdown'],
+          onlyMainContent: true,
+        })
+
+        await prisma.savedItem.update({
+          where: { id: item.id },
+          data: {
+            title: result.metadata?.title || null,
+            content: result.markdown || null,
+            ogImage: result.metadata?.ogImage || null,
+            author: null,
+            publishedAt: null,
+            status: 'COMPLETED',
+          },
+        })
+      } catch (error) {
+        await prisma.savedItem.update({
+          where: { id: item.id },
+          data: {
+            status: 'FAILED',
+          },
+        })
+      }
+    }
   })
