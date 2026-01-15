@@ -12,7 +12,13 @@ const loggingMiddleware = createMiddleware({ type: 'request' }).server(
 )
 
 const authMiddleware = createMiddleware({ type: 'request' }).server(
-  async ({ next }) => {
+  async ({ next, request }) => {
+    const url = new URL(request.url)
+
+    if (!url.pathname.startsWith('/dashboard')) {
+      return next()
+    }
+
     const headers = getRequestHeaders()
     const session = await auth.api.getSession({ headers })
     if (!session) {
