@@ -14,14 +14,35 @@ import { ItemStatus } from '@/generated/prisma/enums'
 import { copyToClipboard } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Copy } from 'lucide-react'
+import z from 'zod'
+import { zodValidator } from '@tanstack/zod-adapter'
+import { useEffect, useState } from 'react'
+
+const itemsSearchSchema = z.object({
+  q: z.string().default(''),
+  status: z.union([z.literal('all'), z.enum(ItemStatus)]).default('all'),
+})
 
 export const Route = createFileRoute('/dashboard/items/')({
   component: RouteComponent,
   loader: () => getItemsFn(),
+  validateSearch: zodValidator(itemsSearchSchema),
 })
 
 function RouteComponent() {
   const data = Route.useLoaderData()
+  const { status, q } = Route.useSearch()
+  const [searchInput, setSearchInput] = useState(q)
+  const navigate = Route.useNavigate()
+
+  useEffect(() => {
+    if (searchInput === q) return
+    const timeout = setTimeout(() => {
+      navigate({ search: (prev) => ({ ...prev, q: searchInput }) })
+    }, 300)
+    return () => clearTimeout(timeout)
+  }, [searchInput, q, navigate])
+
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div>
@@ -32,8 +53,19 @@ function RouteComponent() {
       </div>
 
       <div className="flex gap-4">
-        <Input placeholder="Search by title or tags" />
-        <Select>
+        <Input
+          placeholder="Search by title or tags"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+        />
+        <Select
+          value={status}
+          onValueChange={(value) => {
+            navigate({
+              search: (prev) => ({ ...prev, status: value as typeof status }),
+            })
+          }}
+        >
           <SelectTrigger className="w-40">
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
