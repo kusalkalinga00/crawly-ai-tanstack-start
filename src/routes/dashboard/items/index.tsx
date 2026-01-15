@@ -23,11 +23,83 @@ const itemsSearchSchema = z.object({
   status: z.union([z.literal('all'), z.enum(ItemStatus)]).default('all'),
 })
 
+type ItemsSearch = z.infer<typeof itemsSearchSchema>
+
 export const Route = createFileRoute('/dashboard/items/')({
   component: RouteComponent,
   loader: () => getItemsFn(),
   validateSearch: zodValidator(itemsSearchSchema),
 })
+
+function ItemsList({
+  q,
+  status,
+  data,
+}: {
+  q: ItemsSearch['q']
+  status: ItemsSearch['status']
+  data: Awaited<ReturnType<typeof getItemsFn>>
+}) {
+  const filteredItems = data.filter((item) => {
+    const matchesQuery =
+      q === '' ||
+      item.title?.toLowerCase().includes(q.toLowerCase()) ||
+      item.tags?.some((tag) => tag.toLowerCase().includes(q.toLowerCase()))
+
+    const matchesStatus = status === 'all' || item.status === status
+
+    return matchesQuery && matchesStatus
+  })
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      {filteredItems.map((item) => (
+        <Card
+          key={item.id}
+          className="group overflow-hidden transition-all  hover:shadow-lg pt-0"
+        >
+          <Link to="/dashboard" className="block">
+            {item.ogImage && (
+              <div>
+                <img
+                  src={item.ogImage}
+                  alt={item.title ?? 'Article image'}
+                  className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                />
+              </div>
+            )}
+
+            <CardHeader className="space-y-3 pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <Badge
+                  variant={
+                    item.status === 'COMPLETED' ? 'default' : 'secondary'
+                  }
+                >
+                  {item.status.toLocaleLowerCase()}
+                </Badge>
+                <Button
+                  variant={'outline'}
+                  size={'icon'}
+                  className="size-8"
+                  onClick={async (e) => {
+                    e.preventDefault()
+                    await copyToClipboard(item.url)
+                  }}
+                >
+                  <Copy className="size-4" />
+                </Button>
+              </div>
+
+              <CardTitle className="line-clamp-1 text-xl leading-snug group-hover:text-primary transition-colors">
+                {item.title || 'Untitled Article'}
+              </CardTitle>
+            </CardHeader>
+          </Link>
+        </Card>
+      ))}
+    </div>
+  )
+}
 
 function RouteComponent() {
   const data = Route.useLoaderData()
@@ -42,17 +114,6 @@ function RouteComponent() {
     }, 300)
     return () => clearTimeout(timeout)
   }, [searchInput, q, navigate])
-
-  const filteredItems = data.filter((item) => {
-    const matchesQuery =
-      q === '' ||
-      item.title?.toLowerCase().includes(q.toLowerCase()) ||
-      item.tags?.some((tag) => tag.toLowerCase().includes(q.toLowerCase()))
-
-    const matchesStatus = status === 'all' || item.status === status
-
-    return matchesQuery && matchesStatus
-  })
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -91,53 +152,7 @@ function RouteComponent() {
         </Select>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {filteredItems.map((item) => (
-          <Card
-            key={item.id}
-            className="group overflow-hidden transition-all  hover:shadow-lg pt-0"
-          >
-            <Link to="/dashboard" className="block">
-              {item.ogImage && (
-                <div>
-                  <img
-                    src={item.ogImage}
-                    alt={item.title ?? 'Article image'}
-                    className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                  />
-                </div>
-              )}
-
-              <CardHeader className="space-y-3 pt-4">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge
-                    variant={
-                      item.status === 'COMPLETED' ? 'default' : 'secondary'
-                    }
-                  >
-                    {item.status.toLocaleLowerCase()}
-                  </Badge>
-                  <Button
-                    variant={'outline'}
-                    size={'icon'}
-                    className="size-8"
-                    onClick={async (e) => {
-                      e.preventDefault()
-                      await copyToClipboard(item.url)
-                    }}
-                  >
-                    <Copy className="size-4" />
-                  </Button>
-                </div>
-
-                <CardTitle className="line-clamp-1 text-xl leading-snug group-hover:text-primary transition-colors">
-                  {item.title || 'Untitled Article'}
-                </CardTitle>
-              </CardHeader>
-            </Link>
-          </Card>
-        ))}
-      </div>
+      <ItemsList q={q} status={status} data={data} />
     </div>
   )
 }
