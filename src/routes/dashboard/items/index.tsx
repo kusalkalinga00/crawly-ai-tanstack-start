@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import {
@@ -13,10 +13,18 @@ import { getItemsFn } from '@/data/scrape'
 import { ItemStatus } from '@/generated/prisma/enums'
 import { copyToClipboard } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Copy } from 'lucide-react'
+import { Copy, Inbox } from 'lucide-react'
 import z from 'zod'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { useEffect, useState } from 'react'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 
 const itemsSearchSchema = z.object({
   q: z.string().default(''),
@@ -50,6 +58,37 @@ function ItemsList({
 
     return matchesQuery && matchesStatus
   })
+
+  if (filteredItems.length === 0) {
+    return (
+      <Empty className="border rounded-lg h-full">
+        <EmptyHeader>
+          <EmptyMedia variant={'icon'}>
+            <Inbox className="size-12" />
+          </EmptyMedia>
+          <EmptyTitle>
+            {data.length === 0
+              ? 'No saved items yet'
+              : 'No items match your search'}
+          </EmptyTitle>
+          <EmptyDescription>
+            {data.length === 0
+              ? 'Start saving articles to see them here.'
+              : 'Try adjusting your search or filter to find what you are looking for.'}
+          </EmptyDescription>
+        </EmptyHeader>
+
+        {data.length === 0 && (
+          <EmptyContent>
+            <Link to="/dashboard/import" className={buttonVariants()}>
+              Import URL
+            </Link>
+          </EmptyContent>
+        )}
+      </Empty>
+    )
+  }
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {filteredItems.map((item) => (
