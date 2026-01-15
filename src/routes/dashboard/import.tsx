@@ -19,7 +19,7 @@ import { BulkImportSchema, ImportSchema } from '@/schemas/import.schema'
 import { useState, useTransition } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { mapURLFn, scrapeUrlFn } from '@/data/scrape'
+import { bulkScrapeURLFn, mapURLFn, scrapeUrlFn } from '@/data/scrape'
 import { toast } from 'sonner'
 import { type SearchResultWeb } from '@mendable/firecrawl-js'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -30,6 +30,7 @@ export const Route = createFileRoute('/dashboard/import')({
 
 function RouteComponent() {
   const [isPending, startTransition] = useTransition()
+  const [bulkIsPending, startBulkTransition] = useTransition()
 
   // bulk import state
   const [discoverLinks, setDiscoverLinks] = useState<SearchResultWeb[]>([])
@@ -53,6 +54,23 @@ function RouteComponent() {
     }
 
     setSelectedURLs(newSelectedURLs)
+  }
+
+  const handleBulkImport = () => {
+    startBulkTransition(async () => {
+      if (selectedURLs.size === 0) {
+        toast.error('Please select at least one URL to import.')
+        return
+      }
+
+      await bulkScrapeURLFn({
+        data: {
+          urls: Array.from(selectedURLs),
+        },
+      })
+
+      toast.success(`Successfully imported ${selectedURLs.size} URLs!`)
+    })
   }
 
   const form = useForm({
@@ -312,7 +330,20 @@ function RouteComponent() {
                       ))}
                     </div>
 
-                    <Button className="w-full">Import</Button>
+                    <Button
+                      className="w-full"
+                      onClick={handleBulkImport}
+                      disabled={bulkIsPending}
+                    >
+                      {bulkIsPending ? (
+                        <>
+                          <Loader2 className="animate-spin size-4" />{' '}
+                          Importing...
+                        </>
+                      ) : (
+                        `Import Selected URLs (${selectedURLs.size})`
+                      )}
+                    </Button>
                   </div>
                 )}
               </CardContent>
