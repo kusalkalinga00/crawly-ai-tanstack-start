@@ -34,6 +34,27 @@ function RouteComponent() {
   // bulk import state
   const [discoverLinks, setDiscoverLinks] = useState<SearchResultWeb[]>([])
 
+  const [selectedURLs, setSelectedURLs] = useState<Set<string>>(new Set())
+
+  const handleSelectAll = () => {
+    if (selectedURLs.size === discoverLinks.length) {
+      setSelectedURLs(new Set())
+    } else {
+      setSelectedURLs(new Set(discoverLinks.map((link) => link.url)))
+    }
+  }
+
+  const handleToggleURL = (url: string) => {
+    const newSelectedURLs = new Set(selectedURLs)
+    if (newSelectedURLs.has(url)) {
+      newSelectedURLs.delete(url)
+    } else {
+      newSelectedURLs.add(url)
+    }
+
+    setSelectedURLs(newSelectedURLs)
+  }
+
   const form = useForm({
     defaultValues: {
       url: '',
@@ -253,8 +274,14 @@ function RouteComponent() {
                         Found {discoverLinks.length} URLs
                       </p>
 
-                      <Button variant={'outline'} size={'sm'}>
-                        Select all
+                      <Button
+                        variant={'outline'}
+                        size={'sm'}
+                        onClick={handleSelectAll}
+                      >
+                        {selectedURLs.size === discoverLinks.length
+                          ? 'Deselect All'
+                          : 'Select All'}
                       </Button>
                     </div>
 
@@ -264,7 +291,11 @@ function RouteComponent() {
                           key={index}
                           className="hover:bg-muted/50 flex cursor-pointer items-start gap-3 rounded-md p-2"
                         >
-                          <Checkbox checked={false} className="mt-0.5 " />
+                          <Checkbox
+                            checked={selectedURLs.has(link.url)}
+                            onCheckedChange={() => handleToggleURL(link.url)}
+                            className="mt-0.5 "
+                          />
                           <div className="min-w-0 flex-1">
                             <p className="truncate">
                               {link.title ?? 'Title has not been found'}
