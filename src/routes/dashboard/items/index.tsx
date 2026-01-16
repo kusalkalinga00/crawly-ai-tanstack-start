@@ -16,7 +16,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Copy, Inbox } from 'lucide-react'
 import z from 'zod'
 import { zodValidator } from '@tanstack/zod-adapter'
-import { useEffect, useState } from 'react'
+import { Suspense, use, useEffect, useState } from 'react'
 import {
   Empty,
   EmptyContent,
@@ -25,6 +25,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const itemsSearchSchema = z.object({
   q: z.string().default(''),
@@ -35,9 +36,28 @@ type ItemsSearch = z.infer<typeof itemsSearchSchema>
 
 export const Route = createFileRoute('/dashboard/items/')({
   component: RouteComponent,
-  loader: () => getItemsFn(),
+  loader: () => ({ itemsPromise: getItemsFn() }),
   validateSearch: zodValidator(itemsSearchSchema),
 })
+
+function ItemsGridSkeleton() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <Card key={index} className="overflow-hidden pt-0">
+          <Skeleton className="aspect-video w-full" />
+          <CardHeader className="space-y-3 pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="size-8 rounded-full" />
+            </div>
+            <Skeleton className="h-6 w-full rounded-md" />
+          </CardHeader>
+        </Card>
+      ))}
+    </div>
+  )
+}
 
 function ItemsList({
   q,
@@ -46,9 +66,11 @@ function ItemsList({
 }: {
   q: ItemsSearch['q']
   status: ItemsSearch['status']
-  data: Awaited<ReturnType<typeof getItemsFn>>
+  data: ReturnType<typeof getItemsFn>
 }) {
-  const filteredItems = data.filter((item) => {
+  const items = use(data)
+
+  const filteredItems = items.filter((item) => {
     const matchesQuery =
       q === '' ||
       item.title?.toLowerCase().includes(q.toLowerCase()) ||
@@ -67,18 +89,18 @@ function ItemsList({
             <Inbox className="size-12" />
           </EmptyMedia>
           <EmptyTitle>
-            {data.length === 0
+            {items.length === 0
               ? 'No saved items yet'
               : 'No items match your search'}
           </EmptyTitle>
           <EmptyDescription>
-            {data.length === 0
+            {items.length === 0
               ? 'Start saving articles to see them here.'
               : 'Try adjusting your search or filter to find what you are looking for.'}
           </EmptyDescription>
         </EmptyHeader>
 
-        {data.length === 0 && (
+        {items.length === 0 && (
           <EmptyContent>
             <Link to="/dashboard/import" className={buttonVariants()}>
               Import URL
@@ -141,7 +163,7 @@ function ItemsList({
 }
 
 function RouteComponent() {
-  const data = Route.useLoaderData()
+  const { itemsPromise } = Route.useLoaderData()
   const { status, q } = Route.useSearch()
   const [searchInput, setSearchInput] = useState(q)
   const navigate = Route.useNavigate()
@@ -191,7 +213,9 @@ function RouteComponent() {
         </Select>
       </div>
 
-      <ItemsList q={q} status={status} data={data} />
+      <Suspense fallback={<ItemsGridSkeleton />}>
+        <ItemsList q={q} status={status} data={itemsPromise} />
+      </Suspense>
     </div>
   )
 }
