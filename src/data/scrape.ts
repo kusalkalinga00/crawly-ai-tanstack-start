@@ -5,6 +5,10 @@ import { createServerFn } from '@tanstack/react-start'
 import { authMiddlewareFn } from '@/middlewares/auth.middleware'
 import z from 'zod'
 import { notFound } from 'node_modules/@tanstack/router-core/dist/esm/not-found'
+import { generateText } from 'ai'
+import { openrouter } from '@/lib/open-router'
+
+const AI_MODEL = process.env.AI_MODEL!
 
 export const scrapeUrlFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
@@ -138,6 +142,53 @@ export const getItemByIdFn = createServerFn({ method: 'GET' })
     if (!item) {
       throw notFound()
     }
+
+    return item
+  })
+
+export const saveSummaryAndGenerateTagsFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddlewareFn])
+  .inputValidator(
+    z.object({
+      id: z.string(),
+      summary: z.string(),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const existing = await prisma.savedItem.findUnique({
+      where: {
+        id: data.id,
+        userId: context.session.user.id,
+      },
+    })
+
+    if (!existing) {
+      throw notFound()
+    }
+
+    const { text } = await generateText({
+      model: openrouter.chat(AI_MODEL),
+      system: `you are a helpful assistance that extract relevant tags from content summaries. Extract 3-5 short , relevant tags that categorize the content. Return ONLY a comma-separated list of tags , nothing else. example : technology, programming, web development, javascript`,
+      prompt: `Extract tags from the following summary:\n\n${data.summary}`,
+    })
+
+    const tags = text
+      .split(',')
+      .map((tag) => tag.trim().toLowerCase())
+      .filter((tag) => tag.length > 0)
+      .slice(0, 5)
+
+    const item = await prisma.savedItem.update({
+      where: {
+        id: data.id,
+        userId: context.session.user.id,
+      },
+
+      data: {
+        summary: data.summary,
+        tags: tags,
+      },
+    })
 
     return item
   })
