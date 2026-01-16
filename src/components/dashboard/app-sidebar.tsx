@@ -41,15 +41,18 @@ export function AppSidebar({ user }: NavUserProps) {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton size="lg" asChild>
-                <Link to="/" className="flex items-center gap-3">
+                <Link
+                  to="/"
+                  className="flex items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
+                >
                   <div className=" flex items-center justify-center rounded-md">
                     <img
                       src="/crawly-logo.png"
                       alt="Crawly Logo"
-                      className="h-12 w-12 bg-accent-foreground dark:bg-[#0a0a0a] rounded-full"
+                      className="h-12 w-12 bg-accent-foreground dark:bg-[#0a0a0a] rounded-full group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8"
                     />
                   </div>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
+                  <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                     <span className="font-medium">Crawly AI</span>
                   </div>
                 </Link>
