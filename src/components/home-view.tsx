@@ -99,7 +99,7 @@ export function HomeView() {
               <CardContent>
                 <div className="grid gap-4">
                   <div className="flex items-center justify-between">
-                    <Badge variant="secondary">
+                    <Badge variant="secondary" className="text-primary">
                       <Wand2 className="size-3" />
                       AI endpoints + SDKs
                     </Badge>
@@ -199,7 +199,7 @@ export function HomeView() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Globe className="size-4" />
+                <Globe className="size-4 text-primary" />
                 Map a site
               </CardTitle>
               <CardDescription>
@@ -214,7 +214,7 @@ export function HomeView() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Sparkles className="size-4" />
+                <Sparkles className="size-4 text-primary" />
                 Clean content
               </CardTitle>
               <CardDescription>
@@ -229,7 +229,7 @@ export function HomeView() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Layers3 className="size-4" />
+                <Layers3 className="size-4 text-primary" />
                 Organize items
               </CardTitle>
               <CardDescription>
@@ -254,13 +254,13 @@ export function HomeView() {
           <CardContent>
             <div className="grid gap-4 md:grid-cols-3">
               <div className="rounded-lg border bg-background p-4">
-                <div className="text-xs font-medium">1. Pick a source</div>
+                <div className="text-xs font-medium text-primary">1. Pick a source</div>
                 <div className="mt-1 text-sm text-muted-foreground">
                   Paste a URL or map a domain to find pages.
                 </div>
               </div>
               <div className="rounded-lg border bg-background p-4">
-                <div className="text-xs font-medium">
+                <div className="text-xs font-medium text-primary">
                   2. Scrape main content
                 </div>
                 <div className="mt-1 text-sm text-muted-foreground">
@@ -268,7 +268,7 @@ export function HomeView() {
                 </div>
               </div>
               <div className="rounded-lg border bg-background p-4">
-                <div className="text-xs font-medium">
+                <div className="text-xs font-medium text-primary">
                   3. Use it in your flow
                 </div>
                 <div className="mt-1 text-sm text-muted-foreground">
