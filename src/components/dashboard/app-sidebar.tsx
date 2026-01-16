@@ -49,7 +49,7 @@ export function AppSidebar({ user }: NavUserProps) {
                     <img
                       src="/crawly-logo.png"
                       alt="Crawly Logo"
-                      className="h-12 w-12 bg-accent-foreground dark:bg-[#0a0a0a] rounded-full group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8"
+                      className="h-12 w-12 bg-accent-foreground dark:bg-[#0a0a0a] rounded-full group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10"
                     />
                   </div>
                   <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
