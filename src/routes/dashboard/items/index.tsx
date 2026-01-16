@@ -1,6 +1,11 @@
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -171,6 +176,21 @@ function ItemsList({
               <CardTitle className="line-clamp-1 text-xl leading-snug group-hover:text-primary transition-colors">
                 {item.title || 'Untitled Article'}
               </CardTitle>
+              {item.summary && (
+                <CardDescription className="line-clamp-3">
+                  {item.summary}
+                </CardDescription>
+              )}
+
+              {item.tags && item.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-2">
+                  {item.tags.slice(0, 4).map((tag) => (
+                    <Badge key={tag} variant="outline" className="capitalize">
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              )}
             </CardHeader>
           </Link>
         </Card>

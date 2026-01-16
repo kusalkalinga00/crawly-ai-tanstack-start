@@ -201,7 +201,7 @@ export const saveSummaryAndGenerateTagsFn = createServerFn({ method: 'POST' })
 export const searchWebFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
   .inputValidator(SearchSchema)
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
     const result = await firecrawl.search(data.query, {
       limit: 5,
       scrapeOptions: {
