@@ -1,0 +1,111 @@
+import { Badge } from '@/components/ui/badge'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { getItemByIdFn } from '@/data/scrape'
+import { cn } from '@/lib/utils'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { ArrowLeft, Calendar, ChevronDown, ExternalLink } from 'lucide-react'
+import { useState } from 'react'
+
+export const Route = createFileRoute('/dashboard/items/$itemId')({
+  component: RouteComponent,
+  loader: ({ params }) => getItemByIdFn({ data: { id: params.itemId } }),
+})
+
+function RouteComponent() {
+  const data = Route.useLoaderData()
+  const [contentOpened, setContentOpened] = useState(false)
+  return (
+    <div className="mx-auto max-w-3xl space-y-6 w-full">
+      <div className="flex justify-start ">
+        <Link
+          to="/dashboard/items"
+          className={buttonVariants({ variant: 'outline' })}
+        >
+          <ArrowLeft />
+          Go Back
+        </Link>
+      </div>
+
+      {data.ogImage && (
+        <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
+          <img
+            src={data.ogImage}
+            alt={data.title || 'Item Image'}
+            className="h-full w-full object-cover rounded-md transition-transform hover:scale-105 duration-300"
+          />
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <h1 className="font-bold text-3xl tracking-tight">
+          {data.title || 'Untitled Article'}
+        </h1>
+
+        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          {data.createdAt && (
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="size-3.5" />
+              saved on{' '}
+              {new Date(data.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </span>
+          )}
+        </div>
+
+        <a
+          href={data.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline text-sm"
+        >
+          Visit Source
+          <ExternalLink className="inline-block size-3.5 ml-1" />
+        </a>
+
+        {data.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {data.tags.map((tag, index) => (
+              <Badge key={index}>{tag}</Badge>
+            ))}
+          </div>
+        )}
+
+        {/* summary */}
+        <p>Hey this is for summary</p>
+
+        {/* content section */}
+        {data.content && (
+          <Collapsible
+            className=""
+            open={contentOpened}
+            onOpenChange={setContentOpened}
+          >
+            <CollapsibleTrigger asChild>
+              <Button variant={'outline'} className="w-full justify-between">
+                <span className="font-medium">Full Content</span>
+                <ChevronDown
+                  className={cn(contentOpened && 'rotate-180', 'size-4')}
+                />
+              </Button>
+            </CollapsibleTrigger>
+
+            <CollapsibleContent>
+              <Card className="mt-2">
+                <CardContent>{data.content}</CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
+        )}
+      </div>
+    </div>
+  )
+}
