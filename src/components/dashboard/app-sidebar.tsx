@@ -1,5 +1,3 @@
-import { BookmarkIcon } from 'lucide-react'
-
 import { NavPrimary } from '@/components/dashboard/nav-primary'
 
 import {
@@ -44,11 +42,15 @@ export function AppSidebar({ user }: NavUserProps) {
             <SidebarMenuItem>
               <SidebarMenuButton size="lg" asChild>
                 <Link to="/" className="flex items-center gap-3">
-                  <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-md">
-                    <BookmarkIcon className="" />
+                  <div className=" flex items-center justify-center rounded-md">
+                    <img
+                      src="/crawly-logo.png"
+                      alt="Crawly Logo"
+                      className="h-12 w-12 bg-accent-foreground dark:bg-[#0a0a0a] rounded-full"
+                    />
                   </div>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="font-medium">Tanstack Web App</span>
+                    <span className="font-medium">Crawly AI</span>
                   </div>
                 </Link>
               </SidebarMenuButton>
