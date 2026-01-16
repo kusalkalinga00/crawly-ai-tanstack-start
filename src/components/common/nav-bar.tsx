@@ -23,7 +23,7 @@ const Navbar = () => {
   return (
     <nav className="sticky top-0 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 z-50">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 ">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 cursor-pointer">
           <img
             src="/crawly-logo.png"
             alt="Crawly Logo"
