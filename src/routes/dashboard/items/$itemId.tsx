@@ -16,6 +16,21 @@ import { useState } from 'react'
 export const Route = createFileRoute('/dashboard/items/$itemId')({
   component: RouteComponent,
   loader: ({ params }) => getItemByIdFn({ data: { id: params.itemId } }),
+  head: ({ loaderData }) => ({
+    meta: [
+      {
+        title: loaderData?.title
+          ? `${loaderData.title} - TanStack Crawler App`
+          : 'Item Details - TanStack Crawler App',
+      },
+      {
+        property: 'og:title',
+        content: loaderData?.title
+          ? `${loaderData.title} - TanStack Crawler App`
+          : 'Item Details - TanStack Crawler App',
+      },
+    ],
+  }),
 })
 
 function RouteComponent() {
