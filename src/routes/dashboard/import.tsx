@@ -23,6 +23,8 @@ import { bulkScrapeURLFn, mapURLFn, scrapeUrlFn } from '@/data/scrape'
 import { toast } from 'sonner'
 import { type SearchResultWeb } from '@mendable/firecrawl-js'
 import { Checkbox } from '@/components/ui/checkbox'
+import { BulkScrapeProgress } from '@/types'
+import { Progress } from '@/components/ui/progress'
 
 export const Route = createFileRoute('/dashboard/import')({
   component: RouteComponent,
@@ -47,6 +49,10 @@ function RouteComponent() {
   const [discoverLinks, setDiscoverLinks] = useState<SearchResultWeb[]>([])
 
   const [selectedURLs, setSelectedURLs] = useState<Set<string>>(new Set())
+
+  const [bulkProgress, setBulkProgress] = useState<BulkScrapeProgress | null>(
+    null,
+  )
 
   const handleSelectAll = () => {
     if (selectedURLs.size === discoverLinks.length) {
@@ -74,13 +80,39 @@ function RouteComponent() {
         return
       }
 
-      await bulkScrapeURLFn({
+      setBulkProgress({
+        completed: 0,
+        total: selectedURLs.size,
+        url: '',
+        status: 'success',
+      })
+
+      let successCount = 0
+      let failedCount = 0
+
+      for await (const update of await bulkScrapeURLFn({
         data: {
           urls: Array.from(selectedURLs),
         },
-      })
+      })) {
+        setBulkProgress(update)
 
-      toast.success(`Successfully imported ${selectedURLs.size} URLs!`)
+        if (update.status === 'success') {
+          successCount++
+        } else {
+          failedCount++
+        }
+      }
+
+      setBulkProgress(null)
+
+      if (failedCount > 0) {
+        toast.success(
+          `Imported ${successCount} URLs with ${failedCount} failures.`,
+        )
+      } else {
+        toast.success(`Successfully imported all ${successCount} URLs!`)
+      }
     })
   }
 
@@ -341,6 +373,29 @@ function RouteComponent() {
                       ))}
                     </div>
 
+                    {bulkProgress && (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">
+                            Importing: {bulkProgress.completed} /{' '}
+                            {bulkProgress.total}
+                          </span>
+                          <span className="font-medium">
+                            {Math.round(
+                              (bulkProgress.completed / bulkProgress.total) *
+                                100,
+                            )}
+                            %
+                          </span>
+                        </div>
+                        <Progress
+                          value={
+                            (bulkProgress.completed / bulkProgress.total) * 100
+                          }
+                        />
+                      </div>
+                    )}
+
                     <Button
                       className="w-full"
                       onClick={handleBulkImport}
@@ -348,8 +403,10 @@ function RouteComponent() {
                     >
                       {bulkIsPending ? (
                         <>
-                          <Loader2 className="animate-spin size-4" />{' '}
-                          Importing...
+                          <Loader2 className="animate-spin size-4" />
+                          {bulkProgress
+                            ? `Importing (${bulkProgress.completed}/${bulkProgress.total})...`
+                            : 'Importing...'}
                         </>
                       ) : (
                         `Import Selected URLs (${selectedURLs.size})`
