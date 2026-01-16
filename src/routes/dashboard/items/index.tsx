@@ -38,6 +38,17 @@ export const Route = createFileRoute('/dashboard/items/')({
   component: RouteComponent,
   loader: () => ({ itemsPromise: getItemsFn() }),
   validateSearch: zodValidator(itemsSearchSchema),
+  head: () => ({
+    meta: [
+      {
+        title: 'Saved Items - TanStack Crawler App',
+      },
+      {
+        property: 'og:title',
+        content: 'Saved Items - TanStack Crawler App',
+      },
+    ],
+  }),
 })
 
 function ItemsGridSkeleton() {
@@ -118,7 +129,13 @@ function ItemsList({
           key={item.id}
           className="group overflow-hidden transition-all  hover:shadow-lg pt-0"
         >
-          <Link to="/dashboard" className="block">
+          <Link
+            to={`/dashboard/items/$itemId`}
+            params={{
+              itemId: item.id,
+            }}
+            className="block"
+          >
             {item.ogImage && (
               <div>
                 <img

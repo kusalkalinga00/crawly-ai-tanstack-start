@@ -26,6 +26,17 @@ import { Checkbox } from '@/components/ui/checkbox'
 
 export const Route = createFileRoute('/dashboard/import')({
   component: RouteComponent,
+  head: () => ({
+    meta: [
+      {
+        title: 'Import Content - TanStack Crawler App',
+      },
+      {
+        property: 'og:title',
+        content: 'Import Content - TanStack Crawler App',
+      },
+    ],
+  }),
 })
 
 function RouteComponent() {

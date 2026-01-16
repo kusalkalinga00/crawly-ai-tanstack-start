@@ -4,6 +4,7 @@ import { BulkImportSchema, ImportSchema } from '@/schemas/import.schema'
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddlewareFn } from '@/middlewares/auth.middleware'
 import z from 'zod'
+import { notFound } from 'node_modules/@tanstack/router-core/dist/esm/not-found'
 
 export const scrapeUrlFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
@@ -121,4 +122,22 @@ export const getItemsFn = createServerFn({ method: 'GET' })
     })
 
     return items
+  })
+
+export const getItemByIdFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddlewareFn])
+  .inputValidator(z.object({ id: z.string() }))
+  .handler(async ({ data, context }) => {
+    const item = await prisma.savedItem.findFirst({
+      where: {
+        id: data.id,
+        userId: context.session.user.id,
+      },
+    })
+
+    if (!item) {
+      throw notFound()
+    }
+
+    return item
   })
