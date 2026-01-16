@@ -10,8 +10,17 @@ import {
 import { getItemByIdFn } from '@/data/scrape'
 import { cn } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowLeft, Calendar, ChevronDown, ExternalLink } from 'lucide-react'
+import {
+  ArrowLeft,
+  Calendar,
+  ChevronDown,
+  ExternalLink,
+  Loader2,
+  Snowflake,
+} from 'lucide-react'
 import { useState } from 'react'
+import { useCompletion } from '@ai-sdk/react'
+import { toast } from 'sonner'
 
 export const Route = createFileRoute('/dashboard/items/$itemId')({
   component: RouteComponent,
@@ -36,6 +45,27 @@ export const Route = createFileRoute('/dashboard/items/$itemId')({
 function RouteComponent() {
   const data = Route.useLoaderData()
   const [contentOpened, setContentOpened] = useState(false)
+
+  const { completion, complete, isLoading } = useCompletion({
+    api: '/api/ai/summary',
+    streamProtocol: 'text',
+    body: {
+      itemId: data.id,
+    },
+    onError: (error) => {
+      toast.error(error.message)
+    },
+  })
+
+  function handleGenerateSummary() {
+    if (!data.content) {
+      toast.error('No content available to summarize')
+      return
+    }
+
+    complete(data.content)
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 w-full">
       <div className="flex justify-start ">
@@ -81,7 +111,7 @@ function RouteComponent() {
           href={data.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary hover:underline text-sm"
+          className="text-primary hover:underline text-sm "
         >
           Visit Source
           <ExternalLink className="inline-block size-3.5 ml-1" />
@@ -96,7 +126,48 @@ function RouteComponent() {
         )}
 
         {/* summary */}
-        <p>Hey this is for summary</p>
+        <Card className="border-primary/20 bg-primary/5 mt-3">
+          <CardContent>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1 ">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-primary mb-3">
+                  Summary
+                </h2>
+
+                {completion || data.summary ? (
+                  <MessageResponse>{completion}</MessageResponse>
+                ) : (
+                  <p className="text-muted-foreground italic">
+                    {data.content
+                      ? 'No summary generated yet. Generate with AI.'
+                      : 'No content available to summarize'}
+                  </p>
+                )}
+              </div>
+
+              {data.content && !data.summary && (
+                <Button
+                  onClick={handleGenerateSummary}
+                  disabled={isLoading}
+                  variant="outline"
+                  size={'sm'}
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="animate-spin size-4 mr-2" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Snowflake className="size-4 mr-1" />
+                      Generate
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* content section */}
         {data.content && (
