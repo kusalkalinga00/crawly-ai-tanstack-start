@@ -126,7 +126,7 @@ export const getItemsFn = createServerFn({ method: 'GET' })
 
 export const getItemByIdFn = createServerFn({ method: 'GET' })
   .middleware([authMiddlewareFn])
-  .inputValidator(z.object({ id: z.uuid() }))
+  .inputValidator(z.object({ id: z.string() }))
   .handler(async ({ data, context }) => {
     const item = await prisma.savedItem.findFirst({
       where: {
