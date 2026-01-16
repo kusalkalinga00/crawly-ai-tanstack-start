@@ -1,12 +1,17 @@
 import { prisma } from '@/db'
 import { firecrawl } from '@/lib/firecrawl'
-import { BulkImportSchema, ImportSchema } from '@/schemas/import.schema'
+import {
+  BulkImportSchema,
+  ImportSchema,
+  SearchSchema,
+} from '@/schemas/import.schema'
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddlewareFn } from '@/middlewares/auth.middleware'
 import z from 'zod'
 import { notFound } from 'node_modules/@tanstack/router-core/dist/esm/not-found'
 import { generateText } from 'ai'
 import { openrouter } from '@/lib/open-router'
+import { SearchResultWeb } from '@mendable/firecrawl-js'
 
 const AI_MODEL = process.env.AI_MODEL!
 
@@ -191,4 +196,24 @@ export const saveSummaryAndGenerateTagsFn = createServerFn({ method: 'POST' })
     })
 
     return item
+  })
+
+export const searchWebFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddlewareFn])
+  .inputValidator(SearchSchema)
+  .handler(async ({ data, context }) => {
+    const result = await firecrawl.search(data.query, {
+      limit: 5,
+      scrapeOptions: {
+        formats: ['markdown'],
+        onlyMainContent: true,
+      },
+      tbs: 'qdr:y', // past year
+    })
+
+    return result.web?.map((item) => ({
+      title: (item as SearchResultWeb).title,
+      url: (item as SearchResultWeb).url,
+      description: (item as SearchResultWeb).description,
+    })) as SearchResultWeb[]
   })
