@@ -7,9 +7,9 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
-import { getItemByIdFn } from '@/data/scrape'
+import { getItemByIdFn, saveSummaryAndGenerateTagsFn } from '@/data/scrape'
 import { cn } from '@/lib/utils'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import {
   ArrowLeft,
   Calendar,
@@ -45,12 +45,24 @@ export const Route = createFileRoute('/dashboard/items/$itemId')({
 function RouteComponent() {
   const data = Route.useLoaderData()
   const [contentOpened, setContentOpened] = useState(false)
+  const router = useRouter()
 
   const { completion, complete, isLoading } = useCompletion({
     api: '/api/ai/summary',
     streamProtocol: 'text',
+    initialCompletion: data.summary || '',
     body: {
       itemId: data.id,
+    },
+    onFinish: async (_prompt, completionText) => {
+      await saveSummaryAndGenerateTagsFn({
+        data: {
+          id: data.id,
+          summary: completionText,
+        },
+      })
+      toast.success('Summary generated successfully!')
+      router.invalidate()
     },
     onError: (error) => {
       toast.error(error.message)
@@ -118,9 +130,9 @@ function RouteComponent() {
         </a>
 
         {data.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 mt-2">
             {data.tags.map((tag, index) => (
-              <Badge key={index}>{tag}</Badge>
+              <Badge variant={"secondary"} key={index}>{tag}</Badge>
             ))}
           </div>
         )}
