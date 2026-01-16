@@ -7,11 +7,12 @@ import {
 } from '@/schemas/import.schema'
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddlewareFn } from '@/middlewares/auth.middleware'
-import z from 'zod'
+import z, { number } from 'zod'
 import { notFound } from 'node_modules/@tanstack/router-core/dist/esm/not-found'
 import { generateText } from 'ai'
 import { openrouter } from '@/lib/open-router'
 import { SearchResultWeb } from '@mendable/firecrawl-js'
+import { BulkScrapeProgress } from '@/types'
 
 const AI_MODEL = process.env.AI_MODEL!
 
@@ -72,6 +73,8 @@ export const mapURLFn = createServerFn({ method: 'POST' })
     return result.links
   })
 
+
+
 export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
   .inputValidator(
@@ -79,7 +82,9 @@ export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
       urls: z.array(z.url()),
     }),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async function* ({ data, context }) {
+    const total = data.urls.length
+
     for (let i = 0; i < data.urls.length; i++) {
       const url = data.urls[i]
       const item = await prisma.savedItem.create({
@@ -89,6 +94,8 @@ export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
           status: 'PROCESSING',
         },
       })
+
+      let status: BulkScrapeProgress['status'] = 'success'
 
       try {
         const result = await firecrawl.scrape(url, {
@@ -108,6 +115,7 @@ export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
           },
         })
       } catch (error) {
+        status = 'failed'
         await prisma.savedItem.update({
           where: { id: item.id },
           data: {
@@ -115,6 +123,15 @@ export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
           },
         })
       }
+
+      const progress: BulkScrapeProgress = {
+        completed: i + 1,
+        total,
+        url,
+        status,
+      }
+
+      yield progress
     }
   })
 
