@@ -1,7 +1,7 @@
 import { createMiddleware, createStart } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { auth } from './lib/auth'
-import { redirect } from 'node_modules/@tanstack/router-core/dist/esm/redirect'
+import { redirect } from '@tanstack/react-router'
 
 const loggingMiddleware = createMiddleware({ type: 'request' }).server(
   ({ request, next }) => {

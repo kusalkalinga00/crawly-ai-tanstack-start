@@ -12,7 +12,7 @@ import {
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddlewareFn } from '@/middlewares/auth.middleware'
 import z from 'zod'
-import { notFound } from 'node_modules/@tanstack/router-core/dist/esm/not-found'
+import { notFound } from '@tanstack/react-router' 
 import { generateText } from 'ai'
 import { openrouter } from '@/lib/open-router'
 import { SearchResultWeb } from '@mendable/firecrawl-js'

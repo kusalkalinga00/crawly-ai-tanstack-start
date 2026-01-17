@@ -2,11 +2,14 @@
   "name": "tanstack-web-app",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "bun --bun vite dev --port 3000",
-    "build": "bun --bun vite build",
-    "preview": "bun --bun vite preview",
-    "serve": "bun --bun vite preview",
+    "dev": "vite dev --port 3000",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "vite start",
     "test": "vitest run",
     "lint": "eslint",
     "format": "prettier",
