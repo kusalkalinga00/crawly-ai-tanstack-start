@@ -38,14 +38,11 @@ const Profile = ({ user }: NavUserProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-9 px-2">
+        <Button variant="ghost" className="h-9 px-2 rounded-full">
           <Avatar size="sm" className="rounded-full">
             <AvatarImage src={avatarImage} alt={user.name} />
             <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
           </Avatar>
-          <span className="ml-2 hidden max-w-40 truncate text-sm sm:inline">
-            {user.name}
-          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
