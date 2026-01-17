@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { bulkScrapeURLFn, searchWebFn } from '@/data/scrape'
+import { isFirecrawlCreditsExhaustedError } from '@/lib/firecrawl-credits.shared'
 import { SearchSchema } from '@/schemas/import.schema'
 import { BulkScrapeProgress } from '@/types'
 import { SearchResultWeb } from '@mendable/firecrawl-js'
@@ -86,18 +87,30 @@ function RouteComponent() {
       let successCount = 0
       let failedCount = 0
 
-      for await (const update of await bulkScrapeURLFn({
-        data: {
-          urls: Array.from(selectedURLs),
-        },
-      })) {
-        setBulkProgress(update)
+      try {
+        for await (const update of await bulkScrapeURLFn({
+          data: {
+            urls: Array.from(selectedURLs),
+          },
+        })) {
+          setBulkProgress(update)
 
-        if (update.status === 'success') {
-          successCount++
-        } else {
-          failedCount++
+          if (update.status === 'success') {
+            successCount++
+          } else {
+            failedCount++
+          }
         }
+      } catch (error) {
+        setBulkProgress(null)
+        if (isFirecrawlCreditsExhaustedError(error)) {
+          toast.error(
+            'Credit limit reached. You have no Firecrawl credits left.',
+          )
+          return
+        }
+        toast.error('Bulk import failed. Please try again.')
+        return
       }
 
       setBulkProgress(null)
@@ -121,12 +134,22 @@ function RouteComponent() {
     },
     onSubmit: ({ value }) => {
       startTransition(async () => {
-        const results = await searchWebFn({
-          data: {
-            query: value.query,
-          },
-        })
-        setSearchResults(results)
+        try {
+          const results = await searchWebFn({
+            data: {
+              query: value.query,
+            },
+          })
+          setSearchResults(results)
+        } catch (error) {
+          if (isFirecrawlCreditsExhaustedError(error)) {
+            toast.error(
+              'Credit limit reached. You have no Firecrawl credits left.',
+            )
+            return
+          }
+          toast.error('Search failed. Please try again.')
+        }
       })
     },
   })
