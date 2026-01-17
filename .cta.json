@@ -3,7 +3,7 @@
   "mode": "file-router",
   "typescript": true,
   "tailwind": true,
-  "packageManager": "bun",
+  "packageManager": "pnpm",
   "addOnOptions": {
     "prisma": {
       "database": "postgres"
@@ -12,10 +12,5 @@
   "git": true,
   "version": 1,
   "framework": "react-cra",
-  "chosenAddOns": [
-    "eslint",
-    "nitro",
-    "start",
-    "prisma"
-  ]
+  "chosenAddOns": ["eslint", "nitro", "start", "prisma"]
 }
