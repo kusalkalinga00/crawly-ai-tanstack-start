@@ -29,14 +29,14 @@ export const Route = createFileRoute('/dashboard/items/$itemId')({
     meta: [
       {
         title: loaderData?.title
-          ? `${loaderData.title} - TanStack Crawler App`
-          : 'Item Details - TanStack Crawler App',
+          ? `${loaderData.title} - Crawler AI`
+          : 'Item Details - Crawler AI',
       },
       {
         property: 'og:title',
         content: loaderData?.title
-          ? `${loaderData.title} - TanStack Crawler App`
-          : 'Item Details - TanStack Crawler App',
+          ? `${loaderData.title} - Crawler AI`
+          : 'Item Details - Crawler AI',
       },
     ],
   }),

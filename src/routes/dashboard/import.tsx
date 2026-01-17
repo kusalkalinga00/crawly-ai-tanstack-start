@@ -33,11 +33,11 @@ export const Route = createFileRoute('/dashboard/import')({
   head: () => ({
     meta: [
       {
-        title: 'Import Content - TanStack Crawler App',
+        title: 'Import Content - Crawler AI',
       },
       {
         property: 'og:title',
-        content: 'Import Content - TanStack Crawler App',
+        content: 'Import Content - Crawler AI',
       },
     ],
   }),
