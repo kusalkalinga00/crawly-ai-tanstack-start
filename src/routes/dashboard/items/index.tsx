@@ -46,11 +46,11 @@ export const Route = createFileRoute('/dashboard/items/')({
   head: () => ({
     meta: [
       {
-        title: 'Saved Items - TanStack Crawler App',
+        title: 'Saved Items - Crawler AI',
       },
       {
         property: 'og:title',
-        content: 'Saved Items - TanStack Crawler App',
+        content: 'Saved Items - Crawler AI',
       },
     ],
   }),

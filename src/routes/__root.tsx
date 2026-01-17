@@ -16,9 +16,30 @@ export const Route = createRootRoute({
         name: 'viewport',
         content: 'width=device-width, initial-scale=1',
       },
+
       {
-        title: 'TanStack Crawler App',
+        title: 'Crawler AI',
       },
+
+      // Open Graph meta tags
+      {
+        property: 'og:title',
+        content: 'Crawler AI',
+      },
+      {
+        property: 'og:description',
+        content: 'AI-Powered Web Crawler and Content Scraper',
+      },
+      { property: 'og:image', content: '/crawly_ai_ss.png' },
+
+      // Twitter Card meta tags
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:title', content: 'Crawler AI' },
+      {
+        name: 'twitter:description',
+        content: 'AI-Powered Web Crawler and Content Scraper',
+      },
+      { name: 'twitter:image', content: '/crawly_ai_ss.png' },
     ],
     links: [
       {
