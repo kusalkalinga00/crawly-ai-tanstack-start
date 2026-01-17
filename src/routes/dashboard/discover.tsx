@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { bulkScrapeURLFn, searchWebFn } from '@/data/scrape'
 import { isFirecrawlCreditsExhaustedError } from '@/lib/firecrawl-credits.shared'
+import { notifyFirecrawlCreditsChanged } from '@/lib/firecrawl-credits.events'
 import { SearchSchema } from '@/schemas/import.schema'
 import { BulkScrapeProgress } from '@/types'
 import { SearchResultWeb } from '@mendable/firecrawl-js'
@@ -95,6 +96,8 @@ function RouteComponent() {
         })) {
           setBulkProgress(update)
 
+          notifyFirecrawlCreditsChanged()
+
           if (update.status === 'success') {
             successCount++
           } else {
@@ -141,6 +144,7 @@ function RouteComponent() {
             },
           })
           setSearchResults(results)
+          notifyFirecrawlCreditsChanged()
         } catch (error) {
           if (isFirecrawlCreditsExhaustedError(error)) {
             toast.error(

@@ -1,4 +1,4 @@
-export const FIRECRAWL_INITIAL_CREDITS = 5
+export const FIRECRAWL_INITIAL_CREDITS: number = 5
 export const FIRECRAWL_CREDITS_EXHAUSTED_CODE = 'CREDITS_EXHAUSTED'
 
 export function isFirecrawlCreditsExhaustedError(error: unknown): boolean {

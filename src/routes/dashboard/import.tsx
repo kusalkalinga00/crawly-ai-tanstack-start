@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { bulkScrapeURLFn, mapURLFn, scrapeUrlFn } from '@/data/scrape'
 import { isFirecrawlCreditsExhaustedError } from '@/lib/firecrawl-credits.shared'
+import { notifyFirecrawlCreditsChanged } from '@/lib/firecrawl-credits.events'
 import { toast } from 'sonner'
 import { type SearchResultWeb } from '@mendable/firecrawl-js'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -99,6 +100,9 @@ function RouteComponent() {
         })) {
           setBulkProgress(update)
 
+          // Each yielded update corresponds to one scrape attempt.
+          notifyFirecrawlCreditsChanged()
+
           if (update.status === 'success') {
             successCount++
           } else {
@@ -149,6 +153,7 @@ function RouteComponent() {
           }
 
           toast.success('URL scraped successfully!')
+          notifyFirecrawlCreditsChanged()
         } catch (error) {
           if (isFirecrawlCreditsExhaustedError(error)) {
             toast.error(
@@ -177,6 +182,7 @@ function RouteComponent() {
             data: value,
           })
           setDiscoverLinks(result)
+          notifyFirecrawlCreditsChanged()
         } catch (error) {
           if (isFirecrawlCreditsExhaustedError(error)) {
             toast.error(
