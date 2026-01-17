@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "bun --bun vite dev --port 3000",
     "build": "bun --bun vite build",
-    "start": "bun run .output/server/index.mjs",
     "preview": "bun --bun vite preview",
     "serve": "bun --bun vite preview",
     "test": "vitest run",
