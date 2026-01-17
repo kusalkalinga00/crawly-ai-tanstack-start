@@ -18,26 +18,26 @@ export const Route = createRootRoute({
       },
 
       {
-        title: 'Crawler AI',
+        title: 'Crawly AI',
       },
 
       // Open Graph meta tags
       {
         property: 'og:title',
-        content: 'Crawler AI',
+        content: 'Crawly AI',
       },
       {
         property: 'og:description',
-        content: 'AI-Powered Web Crawler and Content Scraper',
+        content: 'AI-Powered Web Crawly and Content Scraper',
       },
       { property: 'og:image', content: '/crawly_ai_ss.png' },
 
       // Twitter Card meta tags
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: 'Crawler AI' },
+      { name: 'twitter:title', content: 'Crawly AI' },
       {
         name: 'twitter:description',
-        content: 'AI-Powered Web Crawler and Content Scraper',
+        content: 'AI-Powered Web Crawly and Content Scraper',
       },
       { name: 'twitter:image', content: '/crawly_ai_ss.png' },
     ],

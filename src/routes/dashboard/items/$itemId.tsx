@@ -29,14 +29,14 @@ export const Route = createFileRoute('/dashboard/items/$itemId')({
     meta: [
       {
         title: loaderData?.title
-          ? `${loaderData.title} - Crawler AI`
-          : 'Item Details - Crawler AI',
+          ? `${loaderData.title} - Crawly AI`
+          : 'Item Details - Crawly AI',
       },
       {
         property: 'og:title',
         content: loaderData?.title
-          ? `${loaderData.title} - Crawler AI`
-          : 'Item Details - Crawler AI',
+          ? `${loaderData.title} - Crawly AI`
+          : 'Item Details - Crawly AI',
       },
     ],
   }),
