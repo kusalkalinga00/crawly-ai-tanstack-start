@@ -141,13 +141,17 @@ function ItemsList({
             }}
             className="block"
           >
-            {item.ogImage && (
+            {item.ogImage ? (
               <div>
                 <img
                   src={item.ogImage}
                   alt={item.title ?? 'Article image'}
                   className="h-full w-full object-cover transition-transform group-hover:scale-105"
                 />
+              </div>
+            ) : (
+              <div className="bg-muted flex h-48 w-full items-center justify-center">
+                <Inbox className="size-10 text-muted-foreground" />
               </div>
             )}
 
