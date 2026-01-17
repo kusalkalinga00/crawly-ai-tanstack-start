@@ -32,6 +32,11 @@ export const Route = createFileRoute('/api/ai/summary')({
         - written in clear professional tone
         - not include any markdown formatting`,
           prompt: `Please summarize following content:\n\n${prompt}`,
+          timeout: 2 * 60 * 1000, // 2 minutes
+          onError: (err) => {
+            console.error('Error generating summary:', err)
+            throw err
+          },
         })
 
         // return the stream
