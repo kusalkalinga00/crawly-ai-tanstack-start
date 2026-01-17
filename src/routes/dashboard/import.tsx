@@ -20,6 +20,7 @@ import { useState, useTransition } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { bulkScrapeURLFn, mapURLFn, scrapeUrlFn } from '@/data/scrape'
+import { isFirecrawlCreditsExhaustedError } from '@/lib/firecrawl-credits.shared'
 import { toast } from 'sonner'
 import { type SearchResultWeb } from '@mendable/firecrawl-js'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -90,18 +91,30 @@ function RouteComponent() {
       let successCount = 0
       let failedCount = 0
 
-      for await (const update of await bulkScrapeURLFn({
-        data: {
-          urls: Array.from(selectedURLs),
-        },
-      })) {
-        setBulkProgress(update)
+      try {
+        for await (const update of await bulkScrapeURLFn({
+          data: {
+            urls: Array.from(selectedURLs),
+          },
+        })) {
+          setBulkProgress(update)
 
-        if (update.status === 'success') {
-          successCount++
-        } else {
-          failedCount++
+          if (update.status === 'success') {
+            successCount++
+          } else {
+            failedCount++
+          }
         }
+      } catch (error) {
+        setBulkProgress(null)
+        if (isFirecrawlCreditsExhaustedError(error)) {
+          toast.error(
+            'Credit limit reached. You have no Firecrawl credits left.',
+          )
+          return
+        }
+        toast.error('Bulk import failed. Please try again.')
+        return
       }
 
       setBulkProgress(null)
@@ -125,11 +138,26 @@ function RouteComponent() {
     },
     onSubmit: ({ value }) => {
       startTransition(async () => {
-        console.log('Importing URL:', value.url)
-        await scrapeUrlFn({
-          data: value,
-        })
-        toast.success('URL scrapped successfully!')
+        try {
+          const item = await scrapeUrlFn({
+            data: value,
+          })
+
+          if (item.status === 'FAILED') {
+            toast.error('Failed to scrape URL. Please try again.')
+            return
+          }
+
+          toast.success('URL scraped successfully!')
+        } catch (error) {
+          if (isFirecrawlCreditsExhaustedError(error)) {
+            toast.error(
+              'Credit limit reached. You have no Firecrawl credits left.',
+            )
+            return
+          }
+          toast.error('Failed to import URL. Please try again.')
+        }
       })
     },
   })
@@ -144,11 +172,20 @@ function RouteComponent() {
     },
     onSubmit: ({ value }) => {
       startTransition(async () => {
-        console.log('Importing URL:', value.url)
-        const result = await mapURLFn({
-          data: value,
-        })
-        setDiscoverLinks(result)
+        try {
+          const result = await mapURLFn({
+            data: value,
+          })
+          setDiscoverLinks(result)
+        } catch (error) {
+          if (isFirecrawlCreditsExhaustedError(error)) {
+            toast.error(
+              'Credit limit reached. You have no Firecrawl credits left.',
+            )
+            return
+          }
+          toast.error('Failed to discover links. Please try again.')
+        }
       })
     },
   })
