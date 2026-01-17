@@ -32,11 +32,11 @@ export const Route = createFileRoute('/dashboard/discover')({
   head: () => ({
     meta: [
       {
-        title: 'Discover Content - Crawler AI',
+        title: 'Discover Content - Crawly AI',
       },
       {
         property: 'og:title',
-        content: 'Discover Content - Crawler AI',
+        content: 'Discover Content - Crawly AI',
       },
     ],
   }),
