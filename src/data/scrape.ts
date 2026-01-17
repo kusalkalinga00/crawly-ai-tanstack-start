@@ -1,13 +1,17 @@
 import { prisma } from '@/db'
 import { firecrawl } from '@/lib/firecrawl'
 import {
+  refundFirecrawlCredit,
+  reserveFirecrawlCredit,
+} from '@/lib/firecrawl-credits'
+import {
   BulkImportSchema,
   ImportSchema,
   SearchSchema,
 } from '@/schemas/import.schema'
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddlewareFn } from '@/middlewares/auth.middleware'
-import z, { number } from 'zod'
+import z from 'zod'
 import { notFound } from 'node_modules/@tanstack/router-core/dist/esm/not-found'
 import { generateText } from 'ai'
 import { openrouter } from '@/lib/open-router'
@@ -20,13 +24,22 @@ export const scrapeUrlFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
   .inputValidator(ImportSchema)
   .handler(async ({ data, context }) => {
-    const item = await prisma.savedItem.create({
-      data: {
-        url: data.url,
-        userId: context.session.user.id, // Replace with actual user ID from session
-        status: 'PROCESSING',
-      },
-    })
+    const userId = context.session.user.id
+
+    await reserveFirecrawlCredit(userId)
+
+    const item = await prisma.savedItem
+      .create({
+        data: {
+          url: data.url,
+          userId,
+          status: 'PROCESSING',
+        },
+      })
+      .catch(async (error) => {
+        await refundFirecrawlCredit(userId)
+        throw error
+      })
 
     try {
       const result = await firecrawl.scrape(data.url, {
@@ -48,6 +61,7 @@ export const scrapeUrlFn = createServerFn({ method: 'POST' })
 
       return updatedItem
     } catch (error) {
+      await refundFirecrawlCredit(userId)
       const failedItem = await prisma.savedItem.update({
         where: { id: item.id },
         data: {
@@ -61,19 +75,25 @@ export const scrapeUrlFn = createServerFn({ method: 'POST' })
 export const mapURLFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
   .inputValidator(BulkImportSchema)
-  .handler(async ({ data }) => {
-    const result = await firecrawl.map(data.url, {
-      limit: 5,
-      search: data.search,
-      location: {
-        country: 'US',
-        languages: ['en'],
-      },
-    })
-    return result.links
+  .handler(async ({ data, context }) => {
+    const userId = context.session.user.id
+    await reserveFirecrawlCredit(userId)
+
+    try {
+      const result = await firecrawl.map(data.url, {
+        limit: 5,
+        search: data.search,
+        location: {
+          country: 'US',
+          languages: ['en'],
+        },
+      })
+      return result.links
+    } catch (error) {
+      await refundFirecrawlCredit(userId)
+      throw error
+    }
   })
-
-
 
 export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
@@ -83,17 +103,25 @@ export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
     }),
   )
   .handler(async function* ({ data, context }) {
+    const userId = context.session.user.id
     const total = data.urls.length
 
     for (let i = 0; i < data.urls.length; i++) {
       const url = data.urls[i]
-      const item = await prisma.savedItem.create({
-        data: {
-          url: url,
-          userId: context.session.user.id,
-          status: 'PROCESSING',
-        },
-      })
+      await reserveFirecrawlCredit(userId)
+
+      const item = await prisma.savedItem
+        .create({
+          data: {
+            url: url,
+            userId,
+            status: 'PROCESSING',
+          },
+        })
+        .catch(async (error) => {
+          await refundFirecrawlCredit(userId)
+          throw error
+        })
 
       let status: BulkScrapeProgress['status'] = 'success'
 
@@ -116,6 +144,7 @@ export const bulkScrapeURLFn = createServerFn({ method: 'POST' })
         })
       } catch (error) {
         status = 'failed'
+        await refundFirecrawlCredit(userId)
         await prisma.savedItem.update({
           where: { id: item.id },
           data: {
@@ -218,19 +247,27 @@ export const saveSummaryAndGenerateTagsFn = createServerFn({ method: 'POST' })
 export const searchWebFn = createServerFn({ method: 'POST' })
   .middleware([authMiddlewareFn])
   .inputValidator(SearchSchema)
-  .handler(async ({ data }) => {
-    const result = await firecrawl.search(data.query, {
-      limit: 5,
-      scrapeOptions: {
-        formats: ['markdown'],
-        onlyMainContent: true,
-      },
-      tbs: 'qdr:y', // past year
-    })
+  .handler(async ({ data, context }) => {
+    const userId = context.session.user.id
+    await reserveFirecrawlCredit(userId)
 
-    return result.web?.map((item) => ({
-      title: (item as SearchResultWeb).title,
-      url: (item as SearchResultWeb).url,
-      description: (item as SearchResultWeb).description,
-    })) as SearchResultWeb[]
+    try {
+      const result = await firecrawl.search(data.query, {
+        limit: 5,
+        scrapeOptions: {
+          formats: ['markdown'],
+          onlyMainContent: true,
+        },
+        tbs: 'qdr:y', // past year
+      })
+
+      return result.web?.map((item) => ({
+        title: (item as SearchResultWeb).title,
+        url: (item as SearchResultWeb).url,
+        description: (item as SearchResultWeb).description,
+      })) as SearchResultWeb[]
+    } catch (error) {
+      await refundFirecrawlCredit(userId)
+      throw error
+    }
   })

@@ -8,6 +8,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Progress } from '@/components/ui/progress'
+import { useFirecrawlCredits } from '@/hooks/use-firecrawl-credits'
 import { authClient } from '@/lib/auth-client'
 import { getInitials } from '@/lib/utils'
 import { useNavigate } from '@tanstack/react-router'
@@ -18,6 +20,9 @@ import type { NavUserProps } from '@/types'
 const Profile = ({ user }: NavUserProps) => {
   const avatar_image = import.meta.env.VITE_APP_AVATAR_URL
   const avatarImage = avatar_image + user.name
+
+  const { total, remaining, spent, percentSpent, isLoading } =
+    useFirecrawlCredits()
 
   const navigate = useNavigate()
 
@@ -60,6 +65,23 @@ const Profile = ({ user }: NavUserProps) => {
             </div>
           </div>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+
+        <div className="px-2 py-2 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Firecrawl credits</span>
+            <span className="font-medium">
+              {isLoading ? '...' : `${spent}/${total}`}
+            </span>
+          </div>
+          <Progress value={isLoading ? 0 : percentSpent} />
+          <div className="flex items-center justify-between text-[0.65rem] text-muted-foreground">
+            <span>Total: {total}</span>
+            <span>Spent: {isLoading ? '...' : spent}</span>
+            <span>Left: {isLoading ? '...' : remaining}</span>
+          </div>
+        </div>
+
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={handleSignOut}>
           <LogOut />
