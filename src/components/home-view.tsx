@@ -105,7 +105,7 @@ export function HomeView() {
                     </Badge>
                   </div>
 
-                  <div className="grid gap-4 md:grid-cols-2 md:items-center">
+                  <div className="grid gap-4 xl:grid-cols-2 md:items-center">
                     <div className="rounded-xl border bg-background p-4">
                       <div className="relative mx-auto aspect-square w-full max-w-[18rem]">
                         <div className="absolute left-1/2 top-[5%] -translate-x-1/2">
