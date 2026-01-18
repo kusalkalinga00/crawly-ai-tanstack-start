@@ -13,6 +13,8 @@ import {
 import { Link, linkOptions } from '@tanstack/react-router'
 import { NavPrimaryProps, NavUserProps } from '@/types'
 import { NavUser } from './nav-user'
+import { useFirecrawlCredits } from '@/hooks/use-firecrawl-credits'
+import { Progress } from '../ui/progress'
 
 const navItems: NavPrimaryProps['items'] = linkOptions([
   {
@@ -33,6 +35,8 @@ const navItems: NavPrimaryProps['items'] = linkOptions([
 ])
 
 export function AppSidebar({ user }: NavUserProps) {
+  const { total, remaining, spent, percentSpent, isLoading } =
+    useFirecrawlCredits()
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -65,6 +69,20 @@ export function AppSidebar({ user }: NavUserProps) {
         <NavPrimary items={navItems} />
       </SidebarContent>
       <SidebarFooter>
+        <div className="px-2 py-2 space-y-2 group-data-[collapsible=icon]:hidden">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Firecrawl credits</span>
+            <span className="font-medium">
+              {isLoading ? '...' : `${spent}/${total}`}
+            </span>
+          </div>
+          <Progress value={isLoading ? 0 : percentSpent} />
+          <div className="flex items-center justify-between text-[0.65rem] text-muted-foreground">
+            <span>Total: {total}</span>
+            <span>Spent: {isLoading ? '...' : spent}</span>
+            <span>Left: {isLoading ? '...' : remaining}</span>
+          </div>
+        </div>
         <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail />
